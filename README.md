@@ -2,7 +2,7 @@
 
 A personal Industrial & Systems Engineering project that uses Python and SQL to analyze simulated medical-device inspection data, find where defects come from, and compare the findings with public FDA recall data.
 
-**Status:** in progress (started December 8, 2026). Sections marked "planned" are not complete yet.
+**Status:** in progress (started December 8, 2026). The simulated-data analysis is done. The root-cause report, mock corrective action (CAPA) and FDA recall analysis are still to come.
 
 ## Important note about the data
 
@@ -60,20 +60,42 @@ A measurement exactly on a limit passes. A unit fails if any check fails.
 | Burr | Rework | $12 |
 | Thread damage | Scrap | $45 |
 
-## Methods (planned)
+## Methods
 
-- Data generation with a fixed random seed, then cleaning and validation
-- SQL queries in SQLite
-- Exploratory analysis and Pareto charts, by count and by cost
-- Chi-square tests of association
-- Logistic regression
-- Statistical process control charts and process capability (Cp, Cpk)
+**Done**
+
+| Step | Where |
+|---|---|
+| Data generation with a fixed random seed | [01_data_generation](notebooks/01_data_generation.ipynb) |
+| Data validation | [02_data_validation](notebooks/02_data_validation.ipynb) |
+| SQL queries in SQLite | [03_sql_analysis](notebooks/03_sql_analysis.ipynb), [analysis_queries.sql](sql/analysis_queries.sql) |
+| Exploratory analysis | [04_eda](notebooks/04_eda.ipynb) |
+| Pareto charts and cost of poor quality | [05_pareto_cost](notebooks/05_pareto_cost.ipynb) |
+| Chi-square tests of association | [06_statistical_tests](notebooks/06_statistical_tests.ipynb) |
+| Logistic regression | [07_logistic_regression](notebooks/07_logistic_regression.ipynb) |
+| Control charts and process capability (Cp, Cpk) | [08_spc_capability](notebooks/08_spc_capability.ipynb) |
+
+**Planned**
+
 - Root-cause analysis and a mock corrective action (CAPA)
 - Separate descriptive analysis of FDA device recall data
 
-## Results (planned)
+## Results so far
 
-To be added once the analysis is complete.
+All results describe simulated data. They show how the methods work, not facts about a real factory.
+
+- **First-pass yield:** 95.1% (98 of 2,000 screws failed).
+- **Machine M03 stands out:** it failed 7.3% of the time, against 3.8% to 4.3% for the other machines. Machine was the only factor with a significant link to failure (chi-square p = 0.034, a small effect). Shift (p = 0.498) and supplier (p = 0.151) were not significant.
+- **The regression agrees:** with shift and supplier held equal, M03 had about twice the odds of failure of M01 (odds ratio 1.99, 95% CI 1.12 to 3.55). The model cannot predict which individual screws will fail (ROC-AUC 0.559 on held-out data).
+- **The most common defect is not the most expensive:** burrs were most frequent (34), but thread damage cost the most ($810 of $1,935) because every thread-damaged screw is scrapped.
+- **The diameter process is not stable:** 12 of 40 daily averages fell outside the control limits, in a repeating pattern that matches tool wear between tool changes.
+- **No machine is capable yet:** overall Cpk is 0.75, and M03 is lowest at 0.58, against a common target of 1.33.
+
+![Failure rate by machine: M03 is highest at 7.3%, overall rate is 4.9%](visuals/failure_by_machine.png)
+
+![Pareto charts of defects by count and by cost](visuals/pareto_count_vs_cost.png)
+
+![X-bar chart of daily average thread diameter, rising until each tool change and then dropping](visuals/xbar_daily_diameter.png)
 
 ## How to run
 
